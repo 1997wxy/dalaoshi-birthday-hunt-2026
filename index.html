@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3ec">
+  <title>大老师的生日寻宝日</title>
+  <style>
+    :root {
+      --paper: #f7f3ec;
+      --surface: #fffdfa;
+      --ink: #243133;
+      --muted: #6e7776;
+      --coral: #e56353;
+      --coral-dark: #b84136;
+      --teal: #287d78;
+      --yellow: #f2c14e;
+      --line: #d8d3c9;
+      --shadow: 0 14px 34px rgba(43, 39, 33, .11);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { background: var(--paper); color: var(--ink); font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+    body { margin: 0; min-height: 100vh; letter-spacing: 0; }
+    button, input { font: inherit; letter-spacing: 0; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(100%, 520px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+    }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+    .eyebrow { margin: 0; color: var(--teal); font-size: 13px; font-weight: 800; }
+    .icon-button {
+      width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%;
+      display: grid; place-items: center; color: var(--ink); background: var(--surface);
+    }
+    .icon-button svg { width: 20px; height: 20px; }
+
+    .hero { padding: 18px 0 22px; }
+    .mascots { width: 100%; height: 172px; display: block; margin: 0 0 8px; }
+    h1 { margin: 0; font-size: 36px; line-height: 1.16; letter-spacing: 0; }
+    .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
+    .date-pill { margin-top: 16px; display: inline-flex; gap: 8px; align-items: center; color: var(--coral-dark); font-weight: 800; }
+    .date-pill svg { width: 18px; height: 18px; }
+
+    .progress-wrap { padding: 18px 0 8px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .progress-track { height: 8px; overflow: hidden; border-radius: 4px; background: #e5dfd4; }
+    .progress-bar { height: 100%; width: 0; background: var(--teal); transition: width .5s ease; }
+
+    .chapter {
+      display: none; margin-top: 18px; padding: 22px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
+    }
+    .chapter.active { display: block; animation: rise .35s ease both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .chapter-number { color: var(--coral); font-weight: 900; font-size: 13px; }
+    .chapter h2 { margin: 8px 0 10px; font-size: 25px; line-height: 1.25; }
+    .chapter p { color: var(--muted); line-height: 1.75; margin: 0 0 14px; }
+    .riddle { border-left: 4px solid var(--yellow); padding: 4px 0 4px 14px; color: var(--ink) !important; font-weight: 700; }
+    .mission { margin: 18px 0; padding: 15px; background: #eef6f4; border-radius: 6px; }
+    .mission strong { display: block; color: var(--teal); margin-bottom: 6px; }
+
+    .answer-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin-top: 18px; }
+    input {
+      width: 100%; min-width: 0; height: 48px; padding: 0 14px; color: var(--ink);
+      border: 1px solid #b9b5ad; border-radius: 6px; background: #fff;
+    }
+    input:focus { outline: 3px solid rgba(40, 125, 120, .18); border-color: var(--teal); }
+    .primary {
+      min-height: 48px; border: 0; border-radius: 6px; padding: 0 18px;
+      background: var(--coral); color: white; font-weight: 900;
+    }
+    .primary:hover { background: var(--coral-dark); }
+    .secondary {
+      min-height: 44px; border: 1px solid var(--line); border-radius: 6px; padding: 0 14px;
+      background: transparent; color: var(--ink); font-weight: 800;
+    }
+    .hint-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 14px; }
+    .hint { display: none; color: var(--coral-dark) !important; font-size: 14px; margin: 12px 0 0 !important; }
+    .hint.visible { display: block; }
+    .feedback { min-height: 24px; margin-top: 10px; color: var(--coral-dark); font-size: 14px; font-weight: 800; }
+
+    .stamp-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 20px; }
+    .stamp { aspect-ratio: 1; border: 1px dashed #aaa59c; border-radius: 50%; display: grid; place-items: center; color: #aaa59c; font-size: 11px; font-weight: 800; text-align: center; padding: 4px; }
+    .stamp.done { border-style: solid; border-color: var(--teal); background: var(--teal); color: white; }
+
+    .final-message { text-align: center; }
+    .final-message .mascots { height: 150px; }
+    .final-message h2 { font-size: 30px; }
+    .letter { text-align: left; margin: 18px 0; padding: 18px; background: #fff4dd; border-radius: 6px; color: #504638; line-height: 1.8; }
+
+    dialog { width: min(calc(100% - 32px), 480px); max-height: 86vh; border: 0; border-radius: 8px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgba(24, 31, 31, .58); }
+    .dialog-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .dialog-head h2 { margin: 0; font-size: 20px; }
+    .dialog-body { padding: 18px; overflow: auto; }
+    .setup-item { padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .setup-item:last-child { border-bottom: 0; }
+    .setup-item strong { color: var(--teal); }
+    .code { display: inline-block; padding: 2px 6px; margin-left: 4px; background: #eee9df; border-radius: 4px; font-family: Consolas, monospace; }
+    .reset { width: 100%; margin-top: 18px; }
+
+    @media (max-width: 380px) {
+      .app { padding-left: 14px; padding-right: 14px; }
+      h1 { font-size: 31px; }
+      .chapter { padding: 18px; }
+      .answer-row { grid-template-columns: 1fr; }
+      .primary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <p class="eyebrow">YUEBAO'S SECRET MISSION</p>
+      <button class="icon-button" id="setupButton" title="悦宝布置模式" aria-label="打开悦宝布置模式"><i data-lucide="settings-2"></i></button>
+    </header>
+
+    <section class="hero" id="hero">
+      <svg class="mascots" viewBox="0 0 480 180" role="img" aria-label="两只庆祝生日的线条小狗">
+        <path d="M0 155H480" stroke="#d8d3c9" stroke-width="2"/>
+        <g fill="none" stroke="#243133" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M85 79c-17-22-39-12-34 9 3 12 16 17 29 14-5 42 4 62 38 62s45-24 38-61c18 1 30-8 28-23-3-19-27-20-39 1-17-12-42-13-60-2Z" fill="#fffdfa"/>
+          <path d="M94 103h2M136 103h2M109 118c7 5 14 5 21 0"/>
+          <path d="M106 62c2-25 15-39 26-49 8 17 5 34-1 48" fill="#f2c14e"/>
+          <path d="m118 17 7 17 17 5-14 10 1 18"/>
+          <path d="M304 79c-17-22-39-12-34 9 3 12 16 17 29 14-5 42 4 62 38 62s45-24 38-61c18 1 30-8 28-23-3-19-27-20-39 1-17-12-42-13-60-2Z" fill="#fffdfa"/>
+          <path d="M313 103h2M355 103h2M328 118c7 5 14 5 21 0"/>
+          <path d="M329 70c3-20 17-30 31-35 5 19-2 31-13 40" fill="#e56353"/>
+          <path d="m337 48 12 10 15-4M239 60v23M221 71h37M207 34l9 11M271 34l-9 11" stroke="#e56353"/>
+        </g>
+        <text x="117" y="176" text-anchor="middle" fill="#287d78" font-size="13" font-weight="800">悦宝</text>
+        <text x="337" y="176" text-anchor="middle" fill="#e56353" font-size="13" font-weight="800">大老师</text>
+      </svg>
+      <h1>大老师的<br>生日寻宝日</h1>
+      <p class="subtitle">悦宝准备了五份生日宝藏。今天不用赶路，只需要保持好奇，认真寻找。</p>
+      <div class="date-pill"><i data-lucide="cake-slice"></i><span>07.30 · 合肥</span></div>
+    </section>
+
+    <section class="progress-wrap" aria-label="寻宝进度">
+      <div class="progress-label"><span>生日寻宝进度</span><strong id="progressText">0 / 5</strong></div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="stamp-row" id="stampRow"></div>
+    </section>
+
+    <section id="chapters"></section>
+  </main>
+
+  <dialog id="setupDialog">
+    <div class="dialog-head">
+      <h2>悦宝布置模式</h2>
+      <button class="icon-button" id="closeSetup" aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <div class="dialog-body">
+      <p>提前准备5个小信封，按下面顺序藏好。口令不区分大小写和空格。</p>
+      <div id="setupList"></div>
+      <button class="secondary reset" id="resetButton">重置试玩进度</button>
+    </div>
+  </dialog>
+
+  <dialog id="revealDialog">
+    <div class="dialog-head">
+      <h2 id="revealTitle">宝藏已解锁</h2>
+      <button class="icon-button" id="closeReveal" aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <div class="dialog-body">
+      <p id="revealText" style="font-size:17px;line-height:1.8"></p>
+      <button class="primary" id="continueButton" style="width:100%;margin-top:10px">继续寻宝</button>
+    </div>
+  </dialog>
+
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script>
+    const chapters = [
+      {
+        number: '秘密任务 01', stamp: '01', title: '早餐后的第一道谜',
+        text: '第一份线索就在附近。先慢慢吃完悦宝准备的早餐，再看看承住这份心意的地方。',
+        riddle: '一碗长长的祝愿端在眼前，秘密不在碗中。承住热气与心意的那一层，也替悦宝压住了第一封没说出口的话。',
+        mission: '找到1号信封，猜出卡片里那句四个字的祝愿。',
+        answer: ['长长久久'], hint: '早餐里有一样东西很长；悦宝希望这样的日子，也可以很久。答案是四个字。',
+        setup: '把1号信封藏在餐垫下面，不要放在热碗正下方。', code: '0730',
+        puzzle: '我没有起点，也舍不得有终点。\n我被悦宝放进今天的早餐里，\n也被放进想陪你走下去的日子里。\n猜一句四个字的祝愿。',
+        code: '长长久久',
+        revealTitle: '第一处秘密藏点',
+        reveal: '前往那辆不用实体钥匙也能打开的移动城堡。坐到副驾驶，翻下头顶用来挡太阳的东西，寻找2号信封。'
+      },
+      {
+        number: '秘密任务 02', stamp: '02', title: '太阳不会看到的地方',
+        text: '你已经进入移动城堡。第二份信封正躲在一个只有光线太亮时才会被翻下来的地方。',
+        riddle: '卡片上有四句悦宝想说的话。真正的口令藏在每句话最先抵达你眼前的位置。',
+        mission: '取出2号信封，读懂四行情话里隐藏的四个英文字母。',
+        answer: ['OOTD'], hint: '爱有时候藏在开头。依次看看四句英文最开头的字母。',
+        setup: '把2号信封夹在副驾驶遮阳板内侧。', code: 'OOTD',
+        puzzle: 'Only you make ordinary days shine.\nOf all the roads, I choose the one beside you.\nToday and every birthday after.\nDear 大老师, you are my favorite answer.\n\n有些爱，藏在每句话最先抵达的地方。',
+        revealTitle: '生日奖励：今日新造型',
+        reveal: '大老师获得一张由悦宝买单的“今日新造型兑换券”。现在去挑一套喜欢的新衣服。选好以后回到车里，网页会给出下一条线索。'
+      },
+      {
+        number: '秘密任务 03', stamp: '03', title: '两个人中间的小肚子',
+        text: '新造型完成。第三份秘密仍在车里，它藏在两个座位中间、最会收纳零碎东西的地方。',
+        riddle: '3号卡片是一张四乘四的字格。沿着时间最自然的方向，从左上走到右下。',
+        mission: '打开中央扶手箱，在字格中找到一句悦宝希望每年都能实现的四字约定。',
+        answer: ['年年有你'], hint: '从左上角开始，每向右走一步，也向下走一步。',
+        setup: '把3号信封藏进中央扶手箱。', code: '海马体',
+        puzzle: '年　悦　光　照\n宝　年　老　师\n今　天　有　糖\n快　乐　呀　你\n\n沿着时间最自然的方向，从左上走到右下。',
+        code: '年年有你',
+        revealTitle: '生日奖励：今年的我们',
+        reveal: '13:00前往海马体拍情侣照。从今年开始，每年生日都留下一张属于悦宝和大老师的照片。请在卡片背面写上具体门店和预约信息。'
+      },
+      {
+        number: '秘密任务 04', stamp: '04', title: '新纸袋里没说完的话',
+        text: '第三项任务完成后，回到今天多出来的那只购物袋。被带走的不只有新衣服。',
+        riddle: '翻到纸袋最底层，那里还压着悦宝没说完的一句话。',
+        mission: '找到4号信封。卡片上有一张九宫格，从爱心标记处出发，沿箭头移动并收集经过的字。',
+        answer: ['今晚我买单'], hint: '从左上角的“今”开始，依次按照：右下、左下、右、右。',
+        setup: '买好衣服后，趁大老师不注意，把4号信封放进新衣服购物袋最底层。', code: '今晚我买单',
+        puzzle: '♥今　悦　陪\n　天　晚　你\n　我　买　单\n\n从左上角的“今”出发，先带走起点字，再按箭头移动；每到一格带走一个字：↘　↙　→　→',
+        revealTitle: '生日奖励：能量补给站',
+        reveal: '今晚去吃牛排。请在4号卡片背面手写餐厅名称、地址和订位时间，避免网页提前泄露。'
+      },
+      {
+        number: '秘密任务 05', stamp: '05', title: '最后一位秘密队友',
+        text: '晚餐并不是终点。第五份信封需要餐厅里的一位秘密队友帮忙保管。',
+        riddle: '蜡烛吹灭后，看看蛋糕托盘下面，或问问刚才帮我们端来蛋糕的人。',
+        mission: '找到5号信封。胶片上的八个字藏着两个句子，奇数格属于下一站，偶数格属于悦宝。',
+        answer: ['下一幕见'], hint: '先读第1、3、5、7格，会得到四个字。',
+        setup: '提前请餐厅工作人员保管5号信封，上蛋糕时放在托盘下或一并送出。', code: '电影',
+        puzzle: '下　悦　一　宝　幕　爱　见　你\n\n一条胶片，两条故事：奇数格属于下一站，偶数格属于悦宝。',
+        code: '下一幕见',
+        revealTitle: '生日奖励：双人放映厅',
+        reveal: '今晚还有一场电影。请在5号卡片背面手写影院、电影名、时间和座位。电影结束后回到车旁，查看网页终章。'
+      }
+    ];
+
+    const finalChapter = {
+      number: '终极宝藏', title: '大老师，生日快乐',
+      text: '电影散场了，但悦宝准备的最后一个声音才刚刚开始。',
+      riddle: '它在陪我们走完今天的移动城堡里。打开后备箱，寻找一份能让你听见喜欢声音的礼物。'
+    };
+
+    const state = { completed: Number(localStorage.getItem('birthday-hunt-progress') || 0) };
+    const chaptersRoot = document.getElementById('chapters');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+    const stampRow = document.getElementById('stampRow');
+
+    function normalize(value) { return value.trim().replace(/\s+/g, '').toUpperCase(); }
+
+    function chapterMarkup(chapter, index) {
+      return `<article class="chapter" data-index="${index}">
+        <span class="chapter-number">${chapter.number}</span>
+        <h2>${chapter.title}</h2>
+        <p>${chapter.text}</p>
+        <p class="riddle">${chapter.riddle}</p>
+        <div class="mission"><strong>现实寻宝任务</strong>${chapter.mission}</div>
+        <div class="answer-row">
+          <input id="answer-${index}" autocomplete="off" placeholder="输入信封里的口令" aria-label="第${index + 1}关口令">
+          <button class="primary" data-submit="${index}">解锁</button>
+        </div>
+        <div class="feedback" id="feedback-${index}" role="status"></div>
+        <div class="hint-row"><button class="secondary" data-hint="${index}">给我一点提示</button></div>
+        <p class="hint" id="hint-${index}">${chapter.hint}</p>
+      </article>`;
+    }
+
+    function finalMarkup() {
+      return `<article class="chapter final-message" data-index="final">
+        <svg class="mascots" viewBox="0 0 360 160" aria-hidden="true">
+          <g fill="none" stroke="#243133" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M75 65c-18-19-37-7-29 13 4 10 16 13 27 9-2 38 13 56 42 56s45-20 42-56c12 4 25-1 27-13 4-21-19-28-33-8-20-11-55-11-76-1Z" fill="#fffdfa"/>
+            <path d="M87 91h2m39 0h2m-29 16c7 5 14 5 21 0"/>
+            <path d="M211 65c-18-19-37-7-29 13 4 10 16 13 27 9-2 38 13 56 42 56s45-20 42-56c12 4 25-1 27-13 4-21-19-28-33-8-20-11-55-11-76-1Z" fill="#fffdfa"/>
+            <path d="M223 91h2m39 0h2m-29 16c7 5 14 5 21 0"/>
+            <path d="M171 29c10-18 31-4 9 15-22-19-1-33 9-15" fill="#e56353" stroke="#e56353"/>
+          </g>
+        </svg>
+        <span class="chapter-number">${finalChapter.number}</span>
+        <h2>${finalChapter.title}</h2>
+        <p>${finalChapter.text}</p>
+        <p class="riddle">${finalChapter.riddle}</p>
+        <div class="letter">大老师：<br><br>今天找到的每一份宝藏，都只是悦宝想认真陪你过生日的一种方式。真正的礼物，是以后每一年，我们都还能一起吃饭、拍照、看电影，也一直愿意为彼此准备惊喜。<br><br>请打开后备箱。悦宝还有一句话，想让你戴上耳机慢慢听。</div>
+        <button class="primary" id="finishButton">我找到啦</button>
+      </article>`;
+    }
+
+    function render() {
+      chaptersRoot.innerHTML = chapters.map(chapterMarkup).join('') + finalMarkup();
+      stampRow.innerHTML = chapters.map((c, i) => `<div class="stamp ${i < state.completed ? 'done' : ''}">${i < state.completed ? '已找到' : `宝藏 ${c.stamp}`}</div>`).join('');
+      document.querySelectorAll('.chapter').forEach(el => el.classList.remove('active'));
+      const active = state.completed < chapters.length
+        ? document.querySelector(`[data-index="${state.completed}"]`)
+        : document.querySelector('[data-index="final"]');
+      active.classList.add('active');
+      progressBar.style.width = `${Math.min(state.completed, 5) * 20}%`;
+      progressText.textContent = `${Math.min(state.completed, 5)} / 5`;
+      bindEvents();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('[data-submit]').forEach(button => button.addEventListener('click', () => submitAnswer(Number(button.dataset.submit))));
+      document.querySelectorAll('[data-hint]').forEach(button => button.addEventListener('click', () => document.getElementById(`hint-${button.dataset.hint}`).classList.toggle('visible')));
+      document.querySelectorAll('input').forEach(input => input.addEventListener('keydown', event => {
+        if (event.key === 'Enter') submitAnswer(Number(input.id.split('-')[1]));
+      }));
+      const finish = document.getElementById('finishButton');
+      if (finish) finish.addEventListener('click', () => {
+        finish.textContent = '寻宝完成 · 生日快乐'; finish.disabled = true;
+        navigator.vibrate?.([80, 60, 120]);
+      });
+    }
+
+    function submitAnswer(index) {
+      const input = document.getElementById(`answer-${index}`);
+      const feedback = document.getElementById(`feedback-${index}`);
+      const valid = chapters[index].answer.some(answer => normalize(answer) === normalize(input.value));
+      if (!valid) {
+        feedback.textContent = '口令还不对，再看看信封上的字。';
+        input.focus(); return;
+      }
+      state.completed = Math.max(state.completed, index + 1);
+      localStorage.setItem('birthday-hunt-progress', state.completed);
+      navigator.vibrate?.(80);
+      render();
+      document.getElementById('revealTitle').textContent = chapters[index].revealTitle;
+      document.getElementById('revealText').textContent = chapters[index].reveal;
+      revealDialog.showModal();
+    }
+
+    const setupDialog = document.getElementById('setupDialog');
+    document.getElementById('setupList').innerHTML = chapters.map((chapter, i) => `<div class="setup-item"><strong>${i + 1}. 宝藏 ${chapter.stamp}</strong><p>${chapter.setup}</p><p>信封谜题：${chapter.puzzle.replaceAll('\n', '<br>')}</p><p>正确答案：<span class="code">${chapter.code}</span></p><p>解锁内容：${chapter.reveal}</p></div>`).join('') + `<div class="setup-item"><strong>最终礼物</strong><p>电影期间把耳机放进后备箱。电影结束回到车旁，再让大老师查看网页最终线索。</p></div>`;
+    const setupButton = document.getElementById('setupButton');
+    const hostMode = new URLSearchParams(location.search).get('host') === '1';
+    setupButton.hidden = !hostMode;
+    setupButton.addEventListener('click', () => setupDialog.showModal());
+    document.getElementById('closeSetup').addEventListener('click', () => setupDialog.close());
+    const revealDialog = document.getElementById('revealDialog');
+    const closeReveal = () => { revealDialog.close(); document.querySelector('.chapter.active').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    document.getElementById('closeReveal').addEventListener('click', closeReveal);
+    document.getElementById('continueButton').addEventListener('click', closeReveal);
+    document.getElementById('resetButton').addEventListener('click', () => { localStorage.removeItem('birthday-hunt-progress'); state.completed = 0; setupDialog.close(); render(); });
+
+    render();
+  </script>
+</body>
+</html>
